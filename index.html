@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F9F6EE">
+  <meta name="description" content="chemchem — jeux de cartes">
+  <title>chemchem</title>
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./images/image%20icon%20chemchem.png">
+  <link rel="apple-touch-icon" href="./images/image%20icon%20chemchem.png">
+  <link rel="stylesheet" href="./styles/style.css">
+
+  <script src="./game-engine.js" defer></script>
+  <script src="./forest-engine.js" defer></script>
+  <script src="./forest.js" defer></script>
+  <script src="./fight-engine.js" defer></script>
+  <script src="./fight.js" defer></script>
+  <script src="./pigeon-engine.js" defer></script>
+  <script src="./pigeon.js" defer></script>
+  <script src="./incoherence-engine.js" defer></script>
+  <script src="./incoherence.js" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button id="back-button" class="back-button" type="button" aria-label="Retour" hidden>←</button>
+
+      <div class="language-switch" role="group" aria-label="Choisir la langue">
+        <button class="language-button" type="button" data-language="fr">FR</button>
+        <span aria-hidden="true">|</span>
+        <button class="language-button" type="button" data-language="en">EN</button>
+      </div>
+    </header>
+
+    <main id="app" class="main-content" tabindex="-1">
+      <noscript>Cette application a besoin de JavaScript pour fonctionner.</noscript>
+    </main>
+  </div>
+
+  <dialog id="app-dialog" class="app-dialog" aria-labelledby="dialog-title">
+    <button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fermer">×</button>
+    <div id="dialog-content"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
