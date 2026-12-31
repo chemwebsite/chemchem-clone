@@ -20,7 +20,8 @@
       selected: "Sélectionné", next: "Prochaine manche", finish: "Terminer le jeu", endTitle: "Fin de la partie",
       gameName: "Le jeu", replay: "Rejouer", home: "Retour à l’accueil", score: "situations gagnées", crown: "Gagnant(e)",
       pickWinner: "Choisissez le joueur qui a fait le lien le plus logique. Si aucun lien n’est jugé logique, choisissez « Le jeu ». ",
-      finishedByButton: "La partie a été terminée.", phaseLabel: "Situation", rulesTitle: "Explications — La Petite Incohérence",
+      finishedByButton: "La partie a été terminée.", phaseLabel: "Situation", add: "Ajouter", addWord: "Ajouter un mot", addSituation: "Ajouter une situation",
+      addPlaceholder: "Écris ton mot ou ta situation ici…", addEmpty: "Écris quelque chose avant d’ajouter.", addDuplicate: "Tu as déjà ajouté ce contenu.", rulesTitle: "Explications — La Petite Incohérence",
       rulePages: "Pages originales des règles (français)", close: "Fermer"
     },
     en: {
@@ -32,7 +33,8 @@
       selected: "Selected", next: "Next round", finish: "End game", endTitle: "Game over",
       gameName: "The game", replay: "Play again", home: "Home", score: "situations won", crown: "Winner",
       pickWinner: "Choose the player who made the most logical connection. If none is considered logical, choose “The game”. ",
-      finishedByButton: "The game was ended.", phaseLabel: "Situation", rulesTitle: "Rules — Little Inconsistency",
+      finishedByButton: "The game was ended.", phaseLabel: "Situation", add: "Add", addWord: "Add a word", addSituation: "Add a situation",
+      addPlaceholder: "Type your word or situation here…", addEmpty: "Type something before adding.", addDuplicate: "You have already added this content.", rulesTitle: "Rules — Little Inconsistency",
       rulePages: "Original rules pages (English)", close: "Close"
     }
   };
@@ -43,10 +45,58 @@
   let game = null;
   let pendingReveal = null;
   let inlineMessage = "";
+  let addPanelOpen = false;
+  let addType = "";
+  let addDraft = "";
+  let addError = "";
 
   const language = () => localStorage.getItem("chemchem-lang") === "en" ? "en" : "fr";
   const t = () => COPY[language()];
   const label = (item) => item?.[language()] || "";
+  const CUSTOM_CONTENT_KEY = "chemchem-inco-custom-v1";
+
+  function loadCustomContent() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(CUSTOM_CONTENT_KEY) || "{}");
+      const valid = (items) => Array.isArray(items) ? items.filter((item) => item && typeof item.fr === "string" && typeof item.en === "string" && item.fr.trim() && item.en.trim()) : [];
+      return { words: valid(stored.words), situations: valid(stored.situations) };
+    } catch (_) {
+      return { words: [], situations: [] };
+    }
+  }
+
+  function normalizeCustomText(value) {
+    return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase();
+  }
+
+  function saveCustomAddition() {
+    const text = addDraft.trim();
+    if (!text) {
+      addError = t().addEmpty;
+      renderGame();
+      return;
+    }
+    const custom = loadCustomContent();
+    const list = addType === "word" ? custom.words : custom.situations;
+    if (list.some((item) => normalizeCustomText(item.fr) === normalizeCustomText(text))) {
+      addError = t().addDuplicate;
+      renderGame();
+      return;
+    }
+    const item = { id: `custom-${addType}-${Date.now()}-${Math.random().toString(36).slice(2)}`, fr: text, en: text };
+    list.push(item);
+    try {
+      localStorage.setItem(CUSTOM_CONTENT_KEY, JSON.stringify(custom));
+    } catch (_) {}
+    const deck = addType === "word" ? game.wordDeck : game.phaseDeck;
+    const position = Math.floor(Math.random() * (deck.length + 1));
+    deck.splice(position, 0, item);
+    addPanelOpen = false;
+    addType = "";
+    addDraft = "";
+    addError = "";
+    renderGame();
+  }
 
   function setTopbar() {
     document.documentElement.lang = language();
@@ -85,11 +135,11 @@
       <button class="inco-btn inco-btn--red" type="button" data-inco="rules">${t().explanations}</button>
       <div class="inco-player-setting">
         <label class="inco-player-count-row" for="inco-count" style="cursor:pointer">
-  <strong>${t().players}</strong>
-  <div class="inco-count-select">
-    <select id="inco-count" aria-label="${t().players}">${Array.from({ length: 9 }, (_, i) => i + 2).map((count) => `<option value="${count}" ${count === playerCount ? "selected" : ""}>${count}</option>`).join("")}</select>
-  </div>
-</label>
+          <strong>${t().players}</strong>
+          <div class="inco-count-select">
+            <select id="inco-count" aria-label="${t().players}">${Array.from({ length: 9 }, (_, i) => i + 2).map((count) => `<option value="${count}" ${count === playerCount ? "selected" : ""}>${count}</option>`).join("")}</select>
+          </div>
+        </label>
         <p>${t().countHint}</p>
       </div>
       <div class="inco-name-fields">${Array.from({ length: playerCount }, (_, i) => `<label class="inco-name-field"><span>${i + 1}</span><input type="text" maxlength="24" autocomplete="off" data-player-name="${i}" placeholder="${escapeHTML(t().namePlaceholder(i + 1))}" value="${escapeHTML(names[i] || "")}"></label>`).join("")}</div>
@@ -108,6 +158,9 @@
     }
     inlineMessage = "";
     game = Engine.createGame(names);
+    const custom = loadCustomContent();
+    game.wordDeck = Engine.shuffle([...game.wordDeck, ...custom.words]);
+    game.phaseDeck = Engine.shuffle([...game.phaseDeck, ...custom.situations]);
     pendingReveal = null;
     Engine.startRound(game);
     renderGame();
@@ -160,7 +213,8 @@
     const turn = game.status === "revealing" ? game.currentPlayerOffset + 1 : game.players.length;
     const cardHint = current ? t().drawWord(current.name) : t().wordsReady;
     const voteMarkup = game.status === "voting" ? `<section class="inco-voting"><h2>${t().whoWon}</h2><p>${t().pickWinner}</p><button class="inco-game-vote ${game.selectedWinnerId === "game" ? "is-selected" : ""}" type="button" data-inco="vote" data-player="game" aria-pressed="${game.selectedWinnerId === "game"}">${game.selectedWinnerId === "game" ? t().selected : t().gameWon} <span>${game.gameScore}</span></button></section>` : "";
-    const roundControls = `<aside class="inco-game-rail"><p class="inco-round-summary">${escapeHTML(t().turnRound(turn, game.round))}</p><div class="inco-actions"><button class="inco-btn inco-btn--primary" type="button" data-inco="next" ${game.status === "voting" && game.selectedWinnerId ? "" : "disabled"}>${t().next}</button><button class="inco-btn inco-btn--red" type="button" data-inco="finish">${t().finish}</button></div><p class="inco-deck-status">${game.phaseDeck.length} ${language() === "fr" ? "situations restantes" : "situations left"}</p></aside>`;
+    const addPanelMarkup = addPanelOpen ? `<div class="inco-add-panel" id="inco-add-panel"><div class="inco-add-options"><button class="inco-add-option ${addType === "word" ? "is-selected" : ""}" type="button" data-inco="select-add-type" data-add-type="word">${t().addWord}</button><button class="inco-add-option ${addType === "situation" ? "is-selected" : ""}" type="button" data-inco="select-add-type" data-add-type="situation">${t().addSituation}</button></div>${addType ? `<label class="inco-add-label" for="inco-add-text">${addType === "word" ? t().addWord : t().addSituation}</label><textarea id="inco-add-text" maxlength="160" placeholder="${escapeHTML(t().addPlaceholder)}">${escapeHTML(addDraft)}</textarea><button class="inco-add-submit" type="button" data-inco="submit-add">${t().add}</button>${addError ? `<p class="inco-add-error" role="alert">${escapeHTML(addError)}</p>` : ""}` : ""}</div>` : "";
+    const roundControls = `<aside class="inco-game-rail"><p class="inco-round-summary">${escapeHTML(t().turnRound(turn, game.round))}</p><div class="inco-actions"><button class="inco-btn inco-btn--primary" type="button" data-inco="next" ${game.status === "voting" && game.selectedWinnerId ? "" : "disabled"}>${t().next}</button><button class="inco-btn inco-btn--red" type="button" data-inco="finish">${t().finish}</button><div class="inco-add-wrap"><button class="inco-btn inco-btn--primary inco-add-trigger" type="button" data-inco="toggle-add" aria-expanded="${addPanelOpen}" aria-controls="inco-add-panel">${t().add}</button>${addPanelMarkup}</div></div><p class="inco-deck-status">${game.phaseDeck.length} ${language() === "fr" ? "situations restantes" : "situations left"}</p></aside>`;
 
     app.innerHTML = `<section class="inco-page inco-game">
       <header class="inco-game-heading"><h1 class="inco-title"><img class="inco-title-image" src="${image("inco titre.png")}" alt="${escapeHTML(t().title)}"></h1><button class="inco-settings" type="button" data-inco="rules" aria-label="${t().explanations}"><img src="${image("image logo paramètre.png")}" alt=""></button></header>
@@ -204,7 +258,20 @@
     if (!actionButton) return;
     event.preventDefault();
     const action = actionButton.dataset.inco;
-    if (action === "rules") showRules();
+    if (action === "toggle-add") {
+      addPanelOpen = !addPanelOpen;
+      addType = "";
+      addDraft = "";
+      addError = "";
+      renderGame();
+    } else if (action === "select-add-type") {
+      addType = actionButton.dataset.addType === "situation" ? "situation" : "word";
+      addDraft = "";
+      addError = "";
+      renderGame();
+      app.querySelector("#inco-add-text")?.focus();
+    } else if (action === "submit-add") saveCustomAddition();
+    else if (action === "rules") showRules();
     else if (action === "start") startGame();
     else if (action === "draw-word") drawWordFromCenter();
     else if (action === "vote") {
@@ -236,7 +303,13 @@
   });
 
   document.addEventListener("input", (event) => {
-    if (!active || !event.target.matches("[data-player-name]")) return;
+    if (!active) return;
+    if (event.target.id === "inco-add-text") {
+      addDraft = event.target.value;
+      addError = "";
+      return;
+    }
+    if (!event.target.matches("[data-player-name]")) return;
     names[Number(event.target.dataset.playerName)] = event.target.value;
     inlineMessage = "";
   });

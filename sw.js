@@ -1,4 +1,4 @@
-const CACHE_NAME = "chemchem-offi-v40";
+const CACHE_NAME = "chemchem-offi-v41";
 
 const CORE_FILES = [
   "./",

@@ -1436,3 +1436,20 @@ body.inco-game-mode .main-content{padding-top:2px}
 
 /* La Petite Incohérence — logo Paramètres abaissé sous le sélecteur FR/EN. */
 body.inco-game-mode .inco-game-heading .inco-settings{top:0!important}
+
+/* La Petite Incohérence — panneau compact d’ajout de mots et situations. */
+.inco-game-rail .inco-add-wrap{position:relative;flex:0 0 auto;width:auto;align-self:flex-start}
+.inco-game-rail .inco-add-trigger{min-height:38px;padding:8px 13px;border-radius:14px;font:700 .9rem OpenSans,Arial,sans-serif;white-space:nowrap}
+.inco-game-rail .inco-add-panel{position:absolute;top:calc(100% + 8px);left:0;z-index:40;box-sizing:border-box;width:min(330px,calc(100vw - 24px));padding:12px;border:1px solid #eadfce;border-radius:14px;background:#fff;box-shadow:0 8px 24px #0003;text-align:left}
+.inco-add-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.inco-add-option{min-width:0;min-height:38px;padding:7px 8px;border:1px solid #e7d9c5;border-radius:10px;background:#fff;color:#8C0000;font:700 .8rem/1.25 OpenSans,Arial,sans-serif;text-align:center;cursor:pointer}
+.inco-add-option:hover,.inco-add-option.is-selected{border-color:#F8650C;background:#fff0e7}
+.inco-add-label{display:block;margin:10px 0 5px;color:#29231f;font-size:.84rem;font-weight:700}
+.inco-add-panel textarea{display:block;box-sizing:border-box;width:100%;min-height:72px;padding:9px 10px;border:1px solid #e7d9c5;border-radius:10px;background:#fff;color:#29231f;font:400 .9rem/1.4 OpenSans,Arial,sans-serif;resize:vertical}
+.inco-add-panel textarea:focus-visible{outline:2px solid #F8650C;outline-offset:2px}
+.inco-add-submit{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;margin-top:8px;padding:8px 13px;border:0;border-radius:14px;background:#8C0000;color:#fff;font:700 .9rem OpenSans,Arial,sans-serif;cursor:pointer}
+.inco-add-submit:hover{filter:brightness(1.08)}
+.inco-add-error{margin:7px 0 0;color:#8C0000;font-size:.78rem;font-weight:700;line-height:1.35}
+.inco-add-option:focus-visible,.inco-add-submit:focus-visible{outline:2px solid #8C0000;outline-offset:2px}
+@media(max-width:620px){.inco-game-rail .inco-add-panel{right:0;left:auto;width:min(340px,calc(100vw - 24px))}}
+@media(max-width:360px){.inco-add-options{grid-template-columns:1fr}}
