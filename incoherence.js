@@ -8,7 +8,7 @@
   const dialogContent = document.querySelector("#dialog-content");
   if (!Engine || !app) return;
 
-  const image = (name) => `./images/${name.split("/").map((part) => encodeURIComponent(part.normalize("NFD"))).join("/")}`;
+  const image = (name) => `./images/${name.split("/").map(encodeURIComponent).join("/")}`;
   const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const COPY = {
     fr: {

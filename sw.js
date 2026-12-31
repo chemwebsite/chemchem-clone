@@ -1,4 +1,4 @@
-const CACHE_NAME = "chemchem-offi-v41";
+const CACHE_NAME = "chemchem-offi-v42";
 
 const CORE_FILES = [
   "./",
@@ -73,11 +73,16 @@ const IMAGE_FILES = [
   ...Array.from({ length: 12 }, (_, index) => `pigeon r ${index + 1}.png`)
 ].map((name) => `./images/${encodeURIComponent(name.normalize("NFD"))}`);
 
+const INCO_IMAGE_FILES = [
+  "image logo paramètre.png",
+  "inco derrière mots.png"
+].map((name) => `./images/${encodeURIComponent(name.normalize("NFC"))}`);
+
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    for (const url of [...CORE_FILES, ...IMAGE_FILES]) {
+    for (const url of [...CORE_FILES, ...IMAGE_FILES, ...INCO_IMAGE_FILES]) {
       try {
         const separator = url.includes("?") ? "&" : "?";
         const response = await fetch(`${url}${separator}__cache=${CACHE_NAME}`, { cache: "reload" });
