@@ -1,4 +1,4 @@
-const CACHE_NAME = "chemchem-offi-v42";
+const CACHE_NAME = "chemchem-offi-v43";
 
 const CORE_FILES = [
   "./",
@@ -41,7 +41,7 @@ const IMAGE_FILES = [
 
   ...Array.from({ length: 11 }, (_, index) => `fight ${index + 1}.png`),
   "fight boom.png", "fight chaos.png", "fight titre.png",
-  "fight dos.png", "fight derrière.png",
+  "fight derrière.png",
 
   ...Array.from({ length: 8 }, (_, index) => `fr fight r ${index + 1}.png`),
   ...Array.from({ length: 8 }, (_, index) => `en fight r ${index + 1}.png`),
@@ -71,7 +71,7 @@ const IMAGE_FILES = [
   ...Array.from({ length: 7 }, (_, index) => `en inco r ${index + 1}.png`),
 
   ...Array.from({ length: 12 }, (_, index) => `pigeon r ${index + 1}.png`)
-].map((name) => `./images/${encodeURIComponent(name.normalize("NFD"))}`);
+].map((name) => `./images/${encodeURIComponent(name.normalize("NFC"))}`);
 
 const INCO_IMAGE_FILES = [
   "image logo paramètre.png",
