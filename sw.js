@@ -1,4 +1,4 @@
-const CACHE_NAME = "chemchem-offi-v43";
+const CACHE_NAME = "chemchem-offi-v44";
 
 const CORE_FILES = [
   "./",
@@ -82,20 +82,27 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    for (const url of [...CORE_FILES, ...IMAGE_FILES, ...INCO_IMAGE_FILES]) {
-      try {
-        const separator = url.includes("?") ? "&" : "?";
-        const response = await fetch(`${url}${separator}__cache=${CACHE_NAME}`, { cache: "reload" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        await cache.put(url, response.clone());
-      } catch (error) {
-        console.warn("Ressource non mise en cache :", url, error);
-      }
-    }
+        const allFiles = [...CORE_FILES, ...IMAGE_FILES, ...INCO_IMAGE_FILES];
+    const batchSize = 10;
 
-    await self.skipWaiting();
-  })());
-});
+    for (let index = 0; index < allFiles.length; index += batchSize) {
+      const batch = allFiles.slice(index, index + batchSize);
+
+      await Promise.all(batch.map(async (url) => {
+        try {
+          const separator = url.includes("?") ? "&" : "?";
+          const response = await fetch(
+            `${url}${separator}__cache=${CACHE_NAME}`,
+            { cache: "reload" }
+          );
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          await cache.put(url, response.clone());
+        } catch (error) {
+          console.warn("Ressource non mise en cache :", url, error);
+        }
+      }));
+    }
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
