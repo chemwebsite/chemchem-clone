@@ -1,4 +1,4 @@
-const CACHE_NAME = "chemchem-offi-v45";
+const CACHE_NAME = "chemchem-offi-v46";
 
 const CORE_FILES = [
   "./",
@@ -36,7 +36,7 @@ const IMAGE_FILES = [
   "en combi r 7.png",
 
   "forêt feu.png", "forêt eau.png", "forêt terre.png", "forêt vent.png",
-  "forêt ether.png", "forêt aigle.png", "forêt pont de bois.png",
+  "forêt éther.png", "forêt aigle.png", "forêt pont de bois.png",
   "forêt serpent.png", "forêt arrière.png", "forêt titre.png",
 
   ...Array.from({ length: 11 }, (_, index) => `fight ${index + 1}.png`),
