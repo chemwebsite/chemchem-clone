@@ -115,7 +115,7 @@
     game = null;
     pendingReveal = null;
     document.body.classList.remove("inco-game-mode");
-    window.location.reload();
+    window.setScreen("home");
   }
 
   function showRules() {

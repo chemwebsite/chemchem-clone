@@ -1,4 +1,4 @@
-const CACHE_NAME = "chemchem-offi-v44";
+const CACHE_NAME = "chemchem-offi-v45";
 
 const CORE_FILES = [
   "./",
@@ -24,7 +24,7 @@ const IMAGE_FILES = [
   "combi c 1.png", "combi c 2.png", "combi c 3.png", "combi c 4.png",
   "combi c 5.png", "combi c 6.png", "combi c 7.png", "combi c 8.png",
   "combi c 9.png", "combi c 10.png", "combi c 11.png", "combi c 12.png",
-  "combi joker.png", "combi arrière.png", "logo chemchem.png",
+  "combi joker.png", "combi arrière.png", "combi titre.png", "logo chemchem.png",
   "image icon chemchem.png", "image logo paramètre.png",
 
   "fr combi r 1.png", "fr combi r 2.png", "fr combi r 3.png",
@@ -36,8 +36,8 @@ const IMAGE_FILES = [
   "en combi r 7.png",
 
   "forêt feu.png", "forêt eau.png", "forêt terre.png", "forêt vent.png",
-  "forêt éther.png", "forêt aigle.png", "forêt pont de bois.png",
-  "forêt serpent.png", "forêt arrière.png",
+  "forêt ether.png", "forêt aigle.png", "forêt pont de bois.png",
+  "forêt serpent.png", "forêt arrière.png", "forêt titre.png",
 
   ...Array.from({ length: 11 }, (_, index) => `fight ${index + 1}.png`),
   "fight boom.png", "fight chaos.png", "fight titre.png",
@@ -61,11 +61,8 @@ const IMAGE_FILES = [
 
   "pigeon derrière actions.png",
   "pigeon derrière messages.png",
-  "pigeon derrière surprises.png",
-  "pigeon derrière graines.png",
 
   "inco derrière mots.png",
-  "inco derrière situations.png",
   "inco titre.png",
   ...Array.from({ length: 7 }, (_, index) => `fr inco r ${index + 1}.png`),
   ...Array.from({ length: 7 }, (_, index) => `en inco r ${index + 1}.png`),
@@ -82,7 +79,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-        const allFiles = [...CORE_FILES, ...IMAGE_FILES, ...INCO_IMAGE_FILES];
+    const allFiles = [...CORE_FILES, ...IMAGE_FILES, ...INCO_IMAGE_FILES];
     const batchSize = 10;
 
     for (let index = 0; index < allFiles.length; index += batchSize) {
@@ -103,6 +100,10 @@ self.addEventListener("install", (event) => {
         }
       }));
     }
+
+    await self.skipWaiting();
+  })());
+});
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
@@ -125,7 +126,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
-    const cached = await caches.match(event.request);
+    const cached = await caches.match(event.request, { ignoreSearch: true });
     if (cached) return cached;
 
     try {
